@@ -427,6 +427,7 @@ static void on_player_state_changed(vlc_player_t *, enum vlc_player_state state,
             that->m_position = 0;
             that->m_time = 0;
             that->m_length = 0;
+            that->m_player_time = {}; // VLZ: so the next media doesn't interpolate from this one's last point
             emit q->positionUpdated( -1.0, VLCTime() , VLCDuration() );
             that->m_rate = 1.0f;
             emit q->rateChanged( 1.0f );
@@ -1053,7 +1054,10 @@ static void on_player_timer_paused(vlc_tick_t system_date, void *data)
     that->callAsync([that,system_date](){
         PlayerController* q = that->q_func();
 
+        // VLZ: and only once a timer update came. Paused before the first one (--start-paused, a paused start
+        // at a set position), m_player_time had no point to interpolate from, and the time read garbage.
         if (system_date != VLC_TICK_INVALID
+         && that->m_player_time.system_date != VLC_TICK_INVALID
          && that->interpolateTime(system_date) == VLC_SUCCESS)
         {
             // The discontinuity event got a valid system date, update the time

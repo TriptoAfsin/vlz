@@ -135,7 +135,7 @@ public:
     //timer
     vlc_player_timer_id* m_player_timer = nullptr;
     vlc_player_timer_id* m_player_timer_smpte = nullptr;
-    struct vlc_player_timer_point m_player_time;
+    struct vlc_player_timer_point m_player_time {}; // VLZ: zeroed (no ts, no system date) until the first timer update
     bool seeking = false;
     QTimer m_position_timer;
     QTimer m_time_timer;
