@@ -419,10 +419,15 @@ void MLBookmarkModel::updateMediaId(uint64_t revision, const QString &mediaUri)
         }
         if (valid)
         {
+            // VLZ: use the bookmarks fetched above instead of calling refresh() here: refresh() resets the model
+            // again inside this reset (Qt warned "beginResetModel called ... without calling endResetModel
+            // first" for media not in the library), and for the others it queried the same bookmarks again
             beginResetModel();
-            m_bookmarks = std::move(ctx.newBookmarks);
             m_currentMediaId = ctx.newMLid;
-            refresh(MLBOOKMARKMODEL_REFRESH);
+            if (m_currentMediaId != 0)
+                m_bookmarks = std::move(ctx.newBookmarks);
+            else
+                m_bookmarks.reset();
             endResetModel();
         }
     });
