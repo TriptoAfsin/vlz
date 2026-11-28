@@ -25,7 +25,8 @@ import VLC.MainInterface
 Item {
     id: root
 
-    property real uiTransluency: (enabled && MainCtx.intfMainWindow.active) ? 1 : 0
+    // VLZ: the main window is gone during shutdown, and reading `.active` on it logged a TypeError
+    property real uiTransluency: (enabled && MainCtx.intfMainWindow && MainCtx.intfMainWindow.active) ? 1 : 0
 
     enabled: MainCtx.hasAcrylicSurface
 
