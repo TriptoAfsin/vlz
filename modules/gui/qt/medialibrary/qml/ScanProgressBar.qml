@@ -30,16 +30,27 @@ ProgressBarExt {
 
     indeterminate: MediaLib.discoveryPending
 
+    // VLZ: the status as a property, and a switch to hide the label where it can't fit (the collapsed sidebar)
+    readonly property string statusText: (MediaLib.discoveryPending) ? qsTr("Scanning %1")
+                                                                       .arg(MediaLib.discoveryEntryPoint)
+                                                                     : qsTr("Indexing Medias (%1%)")
+                                                                       .arg(MediaLib.parsingProgress)
+    property bool showText: true // VLZ
+
+    // VLZ: without the label, the status shows on hover, like the collapsed sidebar's buttons
+    hoverEnabled: true
+    T.ToolTip.visible: !showText && hovered
+    T.ToolTip.text: statusText
+    T.ToolTip.delay: VLCStyle.delayToolTipAppear
+
     SubtitleLabel {
         parent: control.contentItem
 
         anchors.left: parent.left
         anchors.right: parent.right
 
-        text: (MediaLib.discoveryPending) ? qsTr("Scanning %1")
-                                            .arg(MediaLib.discoveryEntryPoint)
-                                          : qsTr("Indexing Medias (%1%)")
-                                            .arg(MediaLib.parsingProgress)
+        visible: control.showText // VLZ
+        text: control.statusText // VLZ: was the expression above
 
         elide: Text.ElideMiddle
 

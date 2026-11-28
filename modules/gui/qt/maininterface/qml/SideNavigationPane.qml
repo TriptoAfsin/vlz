@@ -258,6 +258,10 @@ T.Pane {
 
                     item.leftInset = Qt.binding(() => { return VLCStyle.margin_xxsmall + root.safeAreaLeftMargin })
                     item.rightInset = Qt.binding(() => { return VLCStyle.margin_xxsmall + root.safeAreaRightMargin })
+
+                    // VLZ: in the collapsed (icon-only) sidebar the label was squeezed to "l...)": show only the
+                    // bar there (the status moves to a tooltip, see ScanProgressBar)
+                    item.showText = Qt.binding(() => root.delegateShowText)
                 }
             }
 
