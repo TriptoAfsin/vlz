@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { RELEASE, SITE, GOALS, PREVIEWS, ROADMAP, FUTURE, BUILD_CMD, installerMB, releaseDate, mb, type Asset } from "./content";
 import { Mark, GitHub, ArrowRight, Download, Copy, Check } from "./components/Icons";
+import { StarCount, repoLabel, useStars } from "./components/Stars";
 import { useDownload, useSystem, osName } from "./download";
 import { AppSwitcher } from "./components/AppSwitcher";
 
 function Nav() {
+  const stars = useStars();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
@@ -27,8 +29,9 @@ function Nav() {
           <a href="#roadmap">Roadmap</a>
           <a href="#credits">Credits</a>
         </nav>
-        <a className="icon-link" href={SITE.repo} aria-label="VLZ on GitHub">
+        <a className="icon-link icon-link--stars" href={SITE.repo} aria-label={repoLabel("VLZ", stars)}>
           <GitHub />
+          <StarCount stars={stars} />
         </a>
         <a className="btn btn-solid btn-sm" href="#download">
           Download
@@ -49,6 +52,7 @@ function Disclaimer({ className = "" }: { className?: string }) {
 }
 
 function Hero() {
+  const stars = useStars();
   const dl = useDownload();
   const other = dl.os === "mac" || dl.os === "linux";
   return (
@@ -75,8 +79,9 @@ function Hero() {
             {dl.label}
             {dl.size && <span className="btn-meta">{dl.size} MB</span>}
           </a>
-          <a className="btn btn-ghost" href={SITE.repo}>
+          <a className="btn btn-ghost" href={SITE.repo} aria-label={repoLabel("VLZ", stars)}>
             <GitHub /> View on GitHub
+            <StarCount stars={stars} />
           </a>
         </div>
         {other ? (
