@@ -16,12 +16,12 @@ Guidance for coding agents (and humans) working on VLZ, a personal fork of VLC.
 | Area | Path |
 |---|---|
 | Qt interface (QML + C++) | `modules/gui/qt/` |
-| Design tokens: sizes, fonts, durations | `modules/gui/qt/style/VLCStyle.qml` |
+| Design tokens: sizes, fonts, durations | `modules/gui/qt/style/qml/VLCStyle.qml` |
 | Colours and theming | `modules/gui/qt/style/colorcontext.*`, `systempalette.*`, `*themeprovider*` |
 | Player view, controls bar | `modules/gui/qt/player/` |
 | Playlist | `modules/gui/qt/playlist/` |
 | Media library views | `modules/gui/qt/medialibrary/` |
-| Main window, CSD, acrylic | `modules/gui/qt/maininterface/`, `style/AcrylicController.qml` |
+| Main window, CSD, acrylic | `modules/gui/qt/maininterface/`, `style/qml/AcrylicController.qml` |
 | Icon font, pixmaps | `modules/gui/qt/style/vlcicons.*`, `modules/gui/qt/pixmaps/` |
 | App icons, Windows resources | `share/icons/`, `extras/package/win32/` |
 | Core | `src/`, `include/`, `lib/` |
