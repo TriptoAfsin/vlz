@@ -65,6 +65,18 @@ the exact commands used to check a change.
 
 To take a newer VLC, follow [`UPSTREAM.md`](UPSTREAM.md). VLZ follows pinned 4.0-dev commits until VLC 4.0 ships, then release tags.
 
+## Why aren't the downloads signed?
+
+Code signing costs money every year: Apple charges $99 a year, and Windows certificates usually cost more. VLZ is free, so the downloads on GitHub aren't signed yet. If you'd rather be careful:
+
+Check any download against the SHA-256 checksums published with each release, or build it from source.
+
+Signed downloads on every platform are the plan. [Supporting the project](#support) helps pay for the certificates.
+
+## Support
+
+This project is free and open source. If it saves you time, you can support [Team 21](https://t21.dev) on [Patreon](https://www.patreon.com/triptex). It pays for code signing, app store fees and servers. In Bangladesh? You can support in taka on [SupportKori](https://www.supportkori.com/triptex).
+
 ## Credits and license
 
 All credit for the media engine, the codecs and the original interface goes to the
