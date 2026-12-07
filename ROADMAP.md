@@ -10,7 +10,7 @@ Ordered by leverage against diff size. Most are one file each, which keeps rebas
 | # | Change | Where | Size |
 |---|---|---|---|
 | 1 | New palette: neutral ramp, accent, hover and selection states (many current values are marked `FIXME`) | `style/systempalette.hpp:114-136`, `style/systempalette.cpp` (`makeLightPalette` 470, `makeDarkPalette` 684) | S |
-| 2 | Retune tokens: radii 4 → 8-10, durations 100/200 → 150/250, add easing tokens (each component hard-codes Sine curves today) | `style/VLCStyle.qml` | S |
+| 2 | Retune tokens: radii 4 → 8-10, durations 100/200 → 150/250, add easing tokens (each component hard-codes Sine curves today) | `style/qml/VLCStyle.qml` | S |
 | 3 | Page transitions: every view switch is instant because `replaceEnter`/`replaceExit` are `null` | `widgets/qml/StackViewExt.qml:43-45` | S |
 | 4 | Crossfade between library and player (a plain Loader swap today) | `maininterface/qml/MainInterface.qml:298-323` | S-M |
 | 5 | Control bar auto-hide: fade plus a short slide, with out/in cubic easing (opacity only today) | `util/qml/FadeControllerStateGroup.qml` | S |
