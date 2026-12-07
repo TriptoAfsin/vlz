@@ -57,6 +57,11 @@
 #include "util/sgmanipulator.hpp"
 #include "util/pointingtooltipattached.hpp"
 #include "util/accessible_compat_attached.hpp"
+#ifdef QT_QUICK_PRIVATE
+#include "widgets/native/shadereffectext.hpp"
+#else
+#warning "Qt Quick private headers are not available, batch rendering will not be applicable in some cases."
+#endif
 
 #include "dialogs/help/aboutmodel.hpp"
 #include "vlz/vlzsettings.hpp" // VLZ
@@ -235,6 +240,7 @@ void MainUI::registerQMLTypes()
 #endif
         qmlRegisterTypesAndRevisions<SearchCtx>(uri, versionMajor);
         qmlRegisterTypesAndRevisions<SortCtx>(uri, versionMajor);
+        qmlRegisterTypesAndRevisions<SidePanelCtx>(uri, versionMajor);
         qmlRegisterUncreatableType<UINotifier>(uri, versionMajor, versionMinor, "UINotifier", "");
         qmlRegisterSingletonInstance<UINotifier>(uri, versionMajor, versionMinor, "UINotifier", new UINotifier(m_mainCtx, m_mainCtx));
         qmlRegisterSingletonInstance<NavigationHistory>(uri, versionMajor, versionMinor, "History", new NavigationHistory(this));
@@ -451,6 +457,9 @@ void MainUI::registerQMLTypes()
         qmlRegisterTypesAndRevisions<RoundedCornerMask>( uri, versionMajor );
         qmlRegisterTypesAndRevisions<FadingEdgeMask>( uri, versionMajor );
         qmlRegisterTypesAndRevisions<PointingToolTipAttached>( uri, versionMajor );
+#ifdef QT_QUICK_PRIVATE
+        qmlRegisterTypesAndRevisions<ShaderEffectExt>(uri, versionMajor);
+#endif
 
         qmlRegisterModule(uri, versionMajor, versionMinor);
         qmlProtectModule(uri, versionMajor);

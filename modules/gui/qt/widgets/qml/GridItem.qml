@@ -112,18 +112,9 @@ T.ItemDelegate {
             when: highlighted
 
             PropertyChanges {
-                target: selectedShadow
-                opacity: 1.0
-            }
-
-            PropertyChanges {
-                target: unselectedShadow
-                opacity: 0
-            }
-
-            PropertyChanges {
-                target: picture
-                implicitPlayCoverShowPlay: true
+                selectedShadow.opacity: 1.0
+                unselectedShadow.opacity: 0
+                picture.implicitPlayCoverShowPlay: true
             }
 
             // VLZ: the cover lifts a little on hover (DESIGN.md › Motion)
@@ -131,7 +122,6 @@ T.ItemDelegate {
                 target: vlzLift
                 y: -VLCStyle.margin_xxsmall
             }
-
         }
     ]
 
