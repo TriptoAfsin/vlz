@@ -1,7 +1,7 @@
 /*****************************************************************************
- * VLCLibraryHeroView.h: MacOS X interface module
+ * VLCLibraryNavigationStack.h: MacOS X interface module
  *****************************************************************************
- * Copyright (C) 2023 VLC authors and VideoLAN
+ * Copyright (C) 2026 VLC authors and VideoLAN
  *
  * Authors: Claudio Cambra <developer@claudiocambra.com>
  *
@@ -24,30 +24,24 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class VLCCarouselView;
-@class VLCImageView;
-@class VLCLibraryRepresentedItem;
-@protocol VLCMediaLibraryItemProtocol;
+@class VLCLibraryPage;
 
-typedef NS_ENUM(NSUInteger, VLCLibraryHeroViewSelectionMode) {
-    VLCLibraryHeroViewSelectionModeRandomItem,
-    VLCLibraryHeroViewSelectionModeMostRecentVideo,
-};
+@interface VLCLibraryNavigationStack : NSObject
 
-@interface VLCLibraryHeroView : NSView
+@property (nonatomic, readonly, nullable) VLCLibraryPage *currentPage;
+@property (nonatomic, readonly, nullable) NSView *originalView;
+@property (nonatomic, readonly, nullable) NSViewController *currentController;
 
-@property (readwrite, weak) IBOutlet VLCImageView *largeImageView;
-@property (readwrite, weak) IBOutlet NSTextField *explanationTextField;
-@property (readwrite, weak) IBOutlet NSTextField *titleTextField;
-@property (readwrite, weak) IBOutlet NSTextField *detailTextField;
-@property (readwrite, weak) IBOutlet NSButton *playButton;
-
-@property (readwrite, nonatomic, nullable) VLCLibraryRepresentedItem *representedItem;
-@property (readwrite, nonatomic) VLCLibraryHeroViewSelectionMode selectionMode;
-@property (nonatomic, readwrite, weak, nullable) VLCCarouselView *carouselView;
-
-- (IBAction)playRepresentedItem:(id)sender;
-- (void)setOptimalRepresentedItem;
+- (instancetype)initWithTargetView:(NSView *)targetView loadingOverlayView:(nullable NSView *)loadingOverlayView;
+- (void)replaceRootPage:(nullable VLCLibraryPage *)page;
+- (void)pushOverlayPage:(VLCLibraryPage *)page;
+- (BOOL)dismissOverlayForView:(NSView *)view;
+- (BOOL)pushController:(NSViewController *)controller
+        showsPageTitle:(BOOL)showsPageTitle
+              fromView:(NSView *)sourceView;
+- (void)goBack;
+- (BOOL)dismissFromView:(NSView *)view;
+- (void)dismiss;
 
 @end
 
