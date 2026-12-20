@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 340
     container:
       # Keep in step with VLC_WIN64_IMAGE in extras/ci/gitlab-ci.yml after each upstream update.
-      image: registry.videolan.org/vlc-debian-win64-posix:20261109074440
+      image: registry.videolan.org/vlc-debian-win64-posix:20261214112038
       options: --user root
     env:
       # GitHub mounts its own /github/home, owned by another user; Wine (Meson runs its compiler checks through
