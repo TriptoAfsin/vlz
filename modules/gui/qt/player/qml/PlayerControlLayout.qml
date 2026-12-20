@@ -19,7 +19,6 @@
 import QtQuick
 import QtQuick.Layouts
 
-
 import VLC.MainInterface
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -48,10 +47,7 @@ FocusScope {
             return null
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     // Signals
 
@@ -212,7 +208,6 @@ FocusScope {
             }
         }
     }
-
 
     Loader {
         id: loaderLeft

@@ -60,6 +60,8 @@ FocusScope {
     }
 
     // Only applicable in video mode:
+    // VLZ: keep VLC's earlier rule (two shadows, only when the window is tall enough): the VLZ bar styles and
+    // Settings › Player › Bar background build on it
     property bool displayFadeRectangles: !_controlsUnderVideo && (height > (implicitFadeRectangleHeight * 3))
     property real implicitFadeRectangleHeight: VLCStyle.dp(206, VLCStyle.scale)
 
@@ -95,7 +97,7 @@ FocusScope {
         rootPlayer.Navigation.defaultKeyAction(event)
 
         //unhandled keys are forwarded as hotkeys
-        if (!event.accepted || controlBar.state !== "visible")
+        if (!event.accepted || toolbarVisibility.state !== "visible")
             MainCtx.sendHotkey(event.key, event.modifiers);
     }
 
@@ -133,16 +135,12 @@ FocusScope {
     }
 
     //we draw both the view and the window here
-    ColorContext {
-        id: windowTheme
+    // NOTE: We force the night theme when playing a video.
+    Theme.palette: (MainCtx.hasEmbededVideo && !rootPlayer._controlsUnderVideo) // VLZ: both bars outside the video
+             ? VLCStyle.darkPalette
+             : VLCStyle.palette
 
-        // NOTE: We force the night theme when playing a video.
-        palette: (MainCtx.hasEmbededVideo && !rootPlayer._controlsUnderVideo) // VLZ: both bars outside the video
-                 ? VLCStyle.darkPalette
-                 : VLCStyle.palette
-
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     PlayerToolbarVisibilityFSM {
         id: playerToolbarVisibilityFSM
@@ -173,7 +171,6 @@ FocusScope {
         }
     }
 
-
     Connections {
         target: MainCtx.playqueuePanel
 
@@ -185,7 +182,6 @@ FocusScope {
             playlistVisibility.updatePlaylistVisible()
         }
     }
-
 
     Loader {
         id: playerSpecializationLoader
@@ -319,6 +315,8 @@ FocusScope {
                     }
                 }
 
+                // VLZ: VLC draws one gradient for both shadows now; VLZ keeps two, so the bottom one can follow
+                // Settings › Player › Bar background and each fades with its own bar
                 component FadeRectangle : Rectangle {
                     implicitHeight: rootPlayer.implicitFadeRectangleHeight
 
@@ -424,14 +422,11 @@ FocusScope {
                     source: textureProviderIndirection
 
                     postprocess: true
-                    tint: bgtheme.palette.isDark ? "black" : "white"
+                    tint: Theme.palette?.isDark ? "black" : "white"
                     tintStrength: 0.5
-                    backgroundColor: bgtheme.bg.primary
+                    backgroundColor: Theme.bg.primary
 
-                    readonly property ColorContext colorContext: ColorContext {
-                        id: bgtheme
-                        colorSet: ColorContext.View
-                    }
+                    Theme.colorSet: Theme.View
 
                     // The window naturally clips the content, but having this saves some
                     // video memory, depending on the excess content in the last layer:
@@ -488,10 +483,7 @@ FocusScope {
                 MouseArea {
                     id: centerContent
 
-                    readonly property ColorContext colorContext: ColorContext {
-                        id: centerTheme
-                        colorSet: ColorContext.View
-                    }
+                    Theme.colorSet: Theme.View
 
                     anchors.fill: parent
                     anchors.topMargin: VLCStyle.margin_xsmall + audioFocusScope.topPadding
@@ -712,7 +704,7 @@ FocusScope {
                             text: Player.album
                             font.pixelSize: VLCStyle.fontSize_xxlarge
                             horizontalAlignment: Text.AlignHCenter
-                            color: centerTheme.fg.primary
+                            color: centerContent.Theme.fg.primary
                             Accessible.description: qsTr("album")
 
                             property bool componentCompleted: false
@@ -737,7 +729,7 @@ FocusScope {
                             text: Player.artist
                             font.weight: Font.Light
                             horizontalAlignment: Text.AlignHCenter
-                            color: centerTheme.fg.primary
+                            color: centerContent.Theme.fg.primary
                             Accessible.description: qsTr("artist")
 
                             property bool componentCompleted: false
@@ -786,7 +778,7 @@ FocusScope {
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                             wrapMode: Text.WordWrap
-                            color: centerTheme.fg.primary
+                            color: centerContent.Theme.fg.primary
 
                             // TODO: Do not use `Binding` when minimum Qt is 6.12:
                             Binding {
@@ -932,7 +924,7 @@ FocusScope {
 
                         text: qsTr("Volume %1%").arg(Math.round(Player.volume * 100))
 
-                        color: centerTheme.fg.primary
+                        color: centerContent.Theme.fg.primary
 
                         font.weight: Font.Normal
 
@@ -960,6 +952,30 @@ FocusScope {
         }
     }
 
+    FadeControllerStateGroup {
+        id: toolbarVisibility
+        //initial state value is "", using a binding avoid animation on startup
+        Binding on state {
+            when: playerToolbarVisibilityFSM.started
+            value: (playerToolbarVisibilityFSM.isVisible || rootPlayer._barUnderVideo /* VLZ: the bottom bar */) ? "visible" : "hidden"
+        }
+
+        onStateChanged: {
+            if (state === "visible")
+                controlBar.showChapterMarks()
+        }
+    }
+
+    // VLZ: the top bar can stay above the video while the bottom bar hides (Settings › Player), so it fades on its own
+    FadeControllerStateGroup {
+        id: vlzTopBarVisibility
+        //initial state value is "", using a binding avoid animation on startup
+        Binding on state {
+            when: playerToolbarVisibilityFSM.started
+            value: (playerToolbarVisibilityFSM.isVisible || rootPlayer._topAboveVideo) ? "visible" : "hidden"
+        }
+    }
+
     TopBar {
         id: topBar
 
@@ -978,11 +994,14 @@ FocusScope {
 
         // NOTE: With pinned controls, the top controls are hidden when switching to
         //       fullScreen. Except when resume is visible
-        visible: (!(MainCtx.pinVideoControls || VLZSettings.pinTopBar) // VLZ
+        visible: vlzTopBarVisibility.fadeVisible && // VLZ: the top bar fades on its own
+                 (!(MainCtx.pinVideoControls || VLZSettings.pinTopBar) // VLZ
                   ||
                   MainCtx.intfMainWindow.visibility !== Window.FullScreen
                   ||
                   resumeVisible)
+
+        opacity: vlzTopBarVisibility.fadeOpacity // VLZ
 
         focus: true
         title: Player.title
@@ -1013,12 +1032,6 @@ FocusScope {
             return controlBar
         }
 
-        //initial state value is "", using a binding avoid animation on startup
-        Binding on state {
-            when: playerToolbarVisibilityFSM.started
-            value: (playerToolbarVisibilityFSM.isVisible || rootPlayer._topAboveVideo /* VLZ */) ? "visible" : "hidden"
-        }
-
         onTogglePlaylistVisibility: playlistVisibility.togglePlaylistVisibility()
 
         onRequestLockUnlockAutoHide: (lock) => {
@@ -1030,10 +1043,6 @@ FocusScope {
                MainPlaylistController.stop()
             }
             MainCtx.playerView = false
-        }
-
-        FadeControllerStateGroup {
-            target: topBar
         }
 
         // TODO: Make TopBar a Control and use background
@@ -1054,7 +1063,7 @@ FocusScope {
                 }
             }
 
-            tintColor: windowTheme.bg.primary
+            tintColor: rootPlayer.Theme.bg.primary
 
             visible: rootPlayer._topAboveVideo || (MainCtx.hasEmbededVideo && !rootPlayer.displayFadeRectangles) // VLZ
         }
@@ -1149,7 +1158,7 @@ FocusScope {
             bottomPadding: 0
 
             background: Rectangle {
-                color: windowTheme.bg.primary.alpha(0.8)
+                color: rootPlayer.Theme.bg.primary.alpha(0.8)
             }
 
             view.fadingEdge.pixelAlignedForDPR: !controlBar.visible
@@ -1167,7 +1176,6 @@ FocusScope {
                 else
                     controlBar.forceActiveFocus()
             }
-
 
             Widgets.HorizontalResizeHandle {
                 id: resizeHandle
@@ -1280,14 +1288,14 @@ FocusScope {
                  && MainCtx.hasEmbededVideo
                  && !rootPlayer._barUnderVideo // VLZ
                  && (interactiveAutoHideTimer.running === true
-                     || controlBar.state !== "hidden" || toggleControlBarButton.hovered)
+                     || toolbarVisibility.state !== "hidden" || toggleControlBarButton.hovered)
         focus: true
         anchors {
-            bottom: controlBar.state === "hidden" ? parent.bottom : controlBar.top
+            bottom: toolbarVisibility.state === "hidden" ? parent.bottom : controlBar.top
             horizontalCenter: parent.horizontalCenter
         }
         iconSize: VLCStyle.icon_large
-        iconTxt: controlBar.state === "hidden" ? VLCIcons.expand_inverted : VLCIcons.expand
+        iconTxt: toolbarVisibility.state === "hidden" ? VLCIcons.expand_inverted : VLCIcons.expand
 
         Navigation.parentItem: rootPlayer
         Navigation.upItem: playlistVisibility.isPlaylistVisible ? playlistpopup : (MainCtx.hasEmbededVideo ? playerSpecializationLoader : topBar)
@@ -1326,6 +1334,9 @@ FocusScope {
             topMargin: (rootPlayer.vlzFloatingBar && rootPlayer.vlzBarTop) ? VLCStyle.margin_normal : 0
         }
 
+        opacity: toolbarVisibility.fadeOpacity
+        visible: toolbarVisibility.fadeVisible
+
         hoverEnabled: true
 
         focus: true
@@ -1345,11 +1356,6 @@ FocusScope {
         showRemainingTime: (textPosition !== ControlBar.TimeTextPosition.AboveSlider)
                            || !playlistVisibility.isPlaylistVisible
 
-        onStateChanged: {
-            if (state === "visible")
-                showChapterMarks()
-        }
-
         Navigation.parentItem: rootPlayer
         Navigation.upItem: {
             if (playlistVisibility.isPlaylistVisible)
@@ -1359,12 +1365,6 @@ FocusScope {
             if (!MainCtx.hasEmbededVideo)
                 return playerSpecializationLoader
             return topBar
-        }
-
-        //initial state value is "", using a binding avoid animation on startup
-        Binding on state {
-            when: playerToolbarVisibilityFSM.started
-            value: (playerToolbarVisibilityFSM.isVisible || rootPlayer._barUnderVideo /* VLZ */) ? "visible" : "hidden"
         }
 
         onRequestLockUnlockAutoHide: (lock) => rootPlayer.lockUnlockAutoHide(lock)
@@ -1391,7 +1391,7 @@ FocusScope {
             radius: !rootPlayer.vlzFloatingBar ? 0 : (rootPlayer.vlzBarStyle === "pill") ? height / 2
                   : (rootPlayer.vlzBarStyle === "island") ? VLCStyle.dp(16, VLCStyle.scale) : 0 // VLZ
             border.width: rootPlayer.vlzFloatingBar ? VLCStyle.border : 0 // VLZ
-            border.color: windowTheme.border // VLZ
+            border.color: rootPlayer.Theme.border // VLZ
 
             opacity: {
                 if (rootPlayer.vlzFloatingBar) // VLZ: a near-solid panel, no blur (DESIGN.md › Components)
@@ -1409,11 +1409,7 @@ FocusScope {
                 }
             }
 
-            color: windowTheme.bg.primary
-        }
-
-        FadeControllerStateGroup {
-            target: controlBar
+            color: rootPlayer.Theme.bg.primary
         }
     }
 

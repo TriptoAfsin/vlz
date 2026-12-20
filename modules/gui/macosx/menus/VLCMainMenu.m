@@ -1469,7 +1469,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
 
 - (IBAction)intfOpenFile:(id)sender
 {
-    [[VLCMain.sharedInstance open] openFileWithAction:^(NSArray *files) {
+    [[VLCMain.sharedInstance open] openFileWithAction:^(NSArray<VLCOpenInputMetadata *> *files) {
         [self->_playQueueController addPlayQueueItems:files];
     }];
 }
@@ -1612,7 +1612,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
 - (IBAction)showPlayQueue:(id)sender
 {
     [VLCMain.sharedInstance.libraryWindowController.window makeKeyAndOrderFront:sender];
-    [VLCMain.sharedInstance.libraryWindow.splitViewController toggleMultifunctionSidebar:self];
+    [VLCMain.sharedInstance.libraryWindow.splitViewController togglePlayQueueSidebar:self];
 }
 
 #pragma mark - Help and Docs

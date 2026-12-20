@@ -41,7 +41,7 @@ T.ProgressBar {
     property bool _currentChapterHovered: false
     property real _tooltipPosition: (Widgets.PointingToolTipAttached.instance?.pos.x ?? 0.0) / width
 
-    property color backgroundColor: theme.bg.primary
+    property color backgroundColor: Theme.bg.primary
     property real touchHandlerMargin: VLCStyle.touchHandlerMargin
     // VLZ: invisible reach around the thin line, so the wheel, hover and clicks still land on it when the
     // pointer drifts a little (DESIGN.md › 44 px hit targets in the player). Clicks reach less far, to leave
@@ -60,14 +60,11 @@ T.ProgressBar {
         seekpointTimer.restart()
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Slider
+    Theme.colorSet: Theme.Slider
 
-        enabled: control.enabled
-        focused: control.visualFocus
-        hovered: hoverHandler.hovered
-    }
+    Theme.enabled: control.enabled
+    Theme.focused: control.visualFocus
+    Theme.hovered: hoverHandler.hovered
 
     Timer {
         id: seekpointTimer
@@ -365,7 +362,7 @@ T.ProgressBar {
                     readonly property bool _hovered: hoverHandler.hovered &&
                                             (hoverHandler.point.position.x > x && hoverHandler.point.position.x < x+width)
 
-                    color: _currentChapter < 0 ? theme.fg.primary : control.backgroundColor
+                    color: _currentChapter < 0 ? control.Theme.fg.primary : control.backgroundColor
                     width: sliderRect.width * seekpointsRect.endPosition - x - control._seekPointsDistance
                     x: sliderRect.width * seekpointsRect.startPosition
 
@@ -378,7 +375,7 @@ T.ProgressBar {
 
                         width: sliderRect.width * control.visualPosition - parent.x - control._seekPointsDistance
                         visible: parent._currentChapter === 0
-                        color: theme.fg.primary
+                        color: control.Theme.fg.primary
 
                         // We use dynamic mutability group because time interpolation
                         // may induce rapid change:
@@ -439,7 +436,7 @@ T.ProgressBar {
             id: progressRect
             width: control.visualPosition * parent.width
             visible: !Player.hasChapters
-            color: theme.fg.primary
+            color: control.Theme.fg.primary
             height: control.barHeight
             radius: control._seekPointsRadius
 
@@ -466,7 +463,7 @@ T.ProgressBar {
 
             height: control.barHeight
             opacity: 0.4
-            color: theme.fg.neutral //FIXME buffer color ?
+            color: control.Theme.fg.neutral //FIXME buffer color ?
             radius: control.barHeight
 
             // TODO: Do not use `Binding` when minimum Qt is 6.12:
@@ -580,7 +577,7 @@ T.ProgressBar {
         implicitWidth: sliderHandle._size
         implicitHeight: sliderHandle._size
         radius: VLCStyle.margin_small
-        color: theme.fg.primary
+        color: control.Theme.fg.primary
 
         // We use dynamic mutability group because time interpolation
         // may induce rapid change:

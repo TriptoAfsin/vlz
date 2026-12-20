@@ -184,7 +184,7 @@ static void ComputeChannelOperations( filter_sys_t * p_data
 }
 
 static int Init( vlc_object_t *p_this, filter_sys_t * p_data
-        , unsigned int i_nb_channels, uint32_t i_physical_channels
+        , unsigned int i_nb_channels, vlc_channel_mask i_physical_channels
         , unsigned int i_rate )
 {
     double d_x = var_InheritInteger( p_this, "headphone-dim" );
@@ -442,8 +442,7 @@ static int OpenFilter( vlc_object_t *p_this )
     filter_sys_t *p_sys;
 
     /* Activate this filter only with stereo devices */
-    if( p_filter->fmt_out.audio.i_physical_channels
-            != (AOUT_CHAN_LEFT|AOUT_CHAN_RIGHT) )
+    if( p_filter->fmt_out.audio.i_physical_channels != AOUT_CHANS_STEREO )
     {
         msg_Dbg( p_filter, "filter discarded (incompatible format)" );
         return VLC_EGENERIC;

@@ -172,13 +172,10 @@ T.ItemDelegate {
 
     // Childs
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Item
+    Theme.colorSet: Theme.Item
 
-        focused: root.visualFocus
-        hovered: root.hovered
-    }
+    Theme.focused: root.visualFocus
+    Theme.hovered: root.hovered
 
     DragHandler {
         id: dragHandler
@@ -258,12 +255,12 @@ T.ItemDelegate {
         x: - selectedBorderWidth
         y: - selectedBorderWidth
 
-        enabled: theme.initialized
+        enabled: root.Theme.initialized
 
         radius: VLCStyle.gridCover_radius // VLZ: rounded selection
         //don't show the backgroud unless selected
-        color: root.selected ?  theme.bg.highlight : theme.bg.primary
-        border.color: visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        color: root.selected ?  root.Theme.bg.highlight : root.Theme.bg.primary
+        border.color: visualFocus ? root.Theme.visualFocus : Qt.alpha(root.Theme.visualFocus, 0.0)
     }
 
     contentItem: ColumnLayout {
@@ -277,7 +274,7 @@ T.ItemDelegate {
             implicitPlayCoverShowPlay: false
             radius: VLCStyle.gridCover_radius
             transform: Translate { id: vlzLift } // VLZ: hover lift
-            color: theme.bg.secondary
+            color: root.Theme.bg.secondary
 
             Layout.preferredWidth: root.width
             Layout.preferredHeight: (root.pictureHeight / root.pictureWidth) * root.width
@@ -344,8 +341,8 @@ T.ItemDelegate {
 
                 height: implicitHeight
                 color: root.selected
-                    ? theme.fg.highlight
-                    : theme.fg.primary
+                    ? root.Theme.fg.highlight
+                    : root.Theme.fg.primary
             }
         }
 
@@ -356,8 +353,8 @@ T.ItemDelegate {
             text: root.subtitle
             elide: Text.ElideRight
             color: root.selected
-                ? theme.fg.highlight
-                : theme.fg.secondary
+                ? root.Theme.fg.highlight
+                : root.Theme.fg.secondary
 
             Layout.preferredWidth: Math.min(root.width, implicitWidth)
             Layout.alignment: root.textAlignHCenter ? Qt.AlignCenter : Qt.AlignLeft
