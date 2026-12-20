@@ -427,7 +427,7 @@ FocusScope{
         rightPadding: VLCStyle.margin_small
 
         text: root.fileName
-        color: theme.fg.primary
+        color: root.Theme.fg.primary
         font.pixelSize: VLCStyle.dp(13, VLCStyle.scale)
         font.weight: Font.DemiBold
         elide: Text.ElideMiddle // keeps the extension and the end of long names

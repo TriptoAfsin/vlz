@@ -33,10 +33,7 @@ FocusScope {
     // behave like a Page
     property var pagePrefix: []
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     // ---------- the settings, as data (also what search looks through) ----------
 
@@ -169,7 +166,7 @@ FocusScope {
 
     // A step off the surface behind it, in either theme: lighter on dark, darker on light
     function lift(base, amount) {
-        return Qt.tint(base, Qt.alpha(theme.fg.primary, amount))
+        return Qt.tint(base, Qt.alpha(root.Theme.fg.primary, amount))
     }
     property string flashId: ""
 
@@ -206,7 +203,7 @@ FocusScope {
         onTriggered: root.jumpTo(VLZSettings.startView.split(":")[1])
     }
 
-    Rectangle { anchors.fill: parent; color: theme.bg.primary }
+    Rectangle { anchors.fill: parent; color: root.Theme.bg.primary }
 
     RowLayout {
         anchors.fill: parent
@@ -216,13 +213,13 @@ FocusScope {
         Rectangle {
             Layout.fillHeight: true
             Layout.preferredWidth: VLCStyle.dp(200, VLCStyle.scale)
-            color: theme.bg.secondary
+            color: root.Theme.bg.secondary
 
             Column {
                 anchors.fill: parent
                 anchors.margins: VLCStyle.margin_small
                 spacing: VLCStyle.margin_xxxsmall
-                Widgets.SubtitleLabel { text: qsTr("Settings"); color: theme.fg.primary; padding: VLCStyle.margin_small }
+                Widgets.SubtitleLabel { text: qsTr("Settings"); color: root.Theme.fg.primary; padding: VLCStyle.margin_small }
                 Repeater {
                     model: root.sections
                     delegate: Rectangle {
@@ -231,8 +228,8 @@ FocusScope {
                         width: parent.width
                         height: VLCStyle.dp(34, VLCStyle.scale)
                         radius: VLCStyle.button_radius
-                        color: current ? root.lift(theme.bg.secondary, 0.09)
-                                       : (secHover.hovered ? root.lift(theme.bg.secondary, 0.05) : "transparent")
+                        color: current ? root.lift(root.Theme.bg.secondary, 0.09)
+                                       : (secHover.hovered ? root.lift(root.Theme.bg.secondary, 0.05) : "transparent")
                         Behavior on color { ColorAnimation { duration: VLCStyle.duration_short } }
                         Rectangle { // the current section's marker, as on the play queue's playing row
                             visible: parent.current
@@ -241,13 +238,13 @@ FocusScope {
                             width: VLCStyle.dp(3, VLCStyle.scale)
                             height: parent.height - VLCStyle.dp(16, VLCStyle.scale)
                             radius: width / 2
-                            color: theme.accent
+                            color: root.Theme.accent
                         }
                         Widgets.ListLabel {
                             anchors.verticalCenter: parent.verticalCenter
                             x: VLCStyle.margin_small
                             text: modelData.name
-                            color: parent.current ? theme.fg.primary : theme.fg.secondary
+                            color: parent.current ? root.Theme.fg.primary : root.Theme.fg.secondary
                             font.weight: parent.current ? Font.DemiBold : Font.Normal
                         }
                         HoverHandler { id: secHover }
@@ -272,9 +269,9 @@ FocusScope {
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: VLCStyle.margin_normal }
                 height: VLCStyle.dp(40, VLCStyle.scale)
                 radius: VLCStyle.button_radius
-                color: root.lift(theme.bg.primary, 0.07) // raised, so it reads as a field before it has focus
+                color: root.lift(root.Theme.bg.primary, 0.07) // raised, so it reads as a field before it has focus
                 border.width: search.activeFocus ? VLCStyle.dp(2, VLCStyle.scale) : VLCStyle.border
-                border.color: search.activeFocus ? theme.accent : theme.border
+                border.color: search.activeFocus ? root.Theme.accent : root.Theme.border
                 Behavior on border.color { ColorAnimation { duration: VLCStyle.duration_short } }
 
                 Widgets.IconLabel {
@@ -282,15 +279,15 @@ FocusScope {
                     anchors { verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: VLCStyle.margin_normal }
                     text: VLCIcons.search
                     font.pixelSize: VLCStyle.dp(18, VLCStyle.scale)
-                    color: search.activeFocus ? theme.fg.primary : theme.fg.secondary
+                    color: search.activeFocus ? root.Theme.fg.primary : root.Theme.fg.secondary
                 }
 
                 TextInput {
                     id: search
                     anchors { fill: parent; leftMargin: searchGlyph.x + searchGlyph.width + VLCStyle.margin_small; rightMargin: VLCStyle.margin_normal }
                     verticalAlignment: TextInput.AlignVCenter
-                    color: theme.fg.primary
-                    selectionColor: theme.accent
+                    color: root.Theme.fg.primary
+                    selectionColor: root.Theme.accent
                     font.pixelSize: VLCStyle.fontSize_normal
                     focus: true
                     property int active: 0
@@ -305,7 +302,7 @@ FocusScope {
                     anchors { verticalCenter: parent.verticalCenter; left: search.left }
                     visible: search.text === ""
                     text: qsTr("Search settings: try gpu, subtitles, dark, buffer")
-                    color: theme.fg.secondary
+                    color: root.Theme.fg.secondary
                 }
             }
 
@@ -315,9 +312,9 @@ FocusScope {
                 anchors { left: searchBox.left; right: searchBox.right; top: searchBox.bottom; topMargin: VLCStyle.margin_xxsmall }
                 height: resultCol.implicitHeight + VLCStyle.margin_xsmall * 2
                 radius: VLCStyle.dp(10, VLCStyle.scale)
-                color: theme.bg.secondary
+                color: root.Theme.bg.secondary
                 border.width: VLCStyle.border
-                border.color: theme.border
+                border.color: root.Theme.border
 
                 Column {
                     id: resultCol
@@ -330,9 +327,9 @@ FocusScope {
                             width: parent.width
                             height: VLCStyle.dp(34, VLCStyle.scale)
                             radius: VLCStyle.button_radius
-                            color: (index === search.active || hitHover.hovered) ? theme.bg.primary : "transparent"
-                            Widgets.ListLabel { anchors.verticalCenter: parent.verticalCenter; x: VLCStyle.margin_small; text: modelData.name; color: theme.fg.primary }
-                            Widgets.CaptionLabel { anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: VLCStyle.margin_small; text: root.sectionName(modelData.section); color: theme.fg.secondary }
+                            color: (index === search.active || hitHover.hovered) ? root.Theme.bg.primary : "transparent"
+                            Widgets.ListLabel { anchors.verticalCenter: parent.verticalCenter; x: VLCStyle.margin_small; text: modelData.name; color: root.Theme.fg.primary }
+                            Widgets.CaptionLabel { anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: VLCStyle.margin_small; text: root.sectionName(modelData.section); color: root.Theme.fg.secondary }
                             HoverHandler { id: hitHover }
                             TapHandler { onTapped: { root.jumpTo(modelData.id); search.text = "" } }
                         }
@@ -341,7 +338,7 @@ FocusScope {
                         visible: search.hits.length === 0
                         padding: VLCStyle.margin_small
                         text: qsTr("No VLZ setting matches. Advanced › Every VLC setting has the rest.")
-                        color: theme.fg.secondary
+                        color: root.Theme.fg.secondary
                     }
                 }
             }
@@ -375,7 +372,7 @@ FocusScope {
                                 visible: index === 0 || root.settings[index - 1].section !== modelData.section
                                 topPadding: index === 0 ? 0 : VLCStyle.margin_normal
                                 text: root.sectionName(modelData.section)
-                                color: theme.fg.primary
+                                color: root.Theme.fg.primary
                             }
 
                             Item { // audio player preview: the chosen skin in the chosen colours and background
@@ -384,12 +381,12 @@ FocusScope {
                                 width: Math.min(parent.width, VLCStyle.dp(420, VLCStyle.scale))
                                 height: visible ? width * 0.42 : 0
                                 readonly property var own: VLZSettings.audioTheme !== "app" ? VLZSettings.themePalette(VLZSettings.audioTheme) : null
-                                readonly property color cBg: own ? own.bg : theme.bg.primary
-                                readonly property color cPanel: own ? own.panel : theme.bg.secondary
-                                readonly property color cLine: own ? own.line : theme.border
-                                readonly property color cText: own ? own.text : theme.fg.primary
-                                readonly property color cMuted: own ? own.muted : theme.fg.secondary
-                                readonly property color cAccent: own ? own.accent : theme.accent
+                                readonly property color cBg: own ? own.bg : root.Theme.bg.primary
+                                readonly property color cPanel: own ? own.panel : root.Theme.bg.secondary
+                                readonly property color cLine: own ? own.line : root.Theme.border
+                                readonly property color cText: own ? own.text : root.Theme.fg.primary
+                                readonly property color cMuted: own ? own.muted : root.Theme.fg.secondary
+                                readonly property color cAccent: own ? own.accent : root.Theme.accent
                                 readonly property string sk: VLZSettings.audioSkin
                                 readonly property bool disc: sk === "turntable" || sk === "turntablecompact"
                                 readonly property bool compact: sk === "albumcompact" || sk === "turntablecompact"
@@ -520,7 +517,7 @@ FocusScope {
                                 Rectangle { // window
                                     anchors.fill: parent
                                     radius: barPreview.r
-                                    color: theme.bg.primary
+                                    color: root.Theme.bg.primary
                                 }
                                 Rectangle { // the video, between whichever bars are always shown
                                     id: pVideo
@@ -541,22 +538,22 @@ FocusScope {
                                     visible: barPreview.pinTop || barPreview.fileName
                                     width: parent.width; height: barPreview.topH
                                     radius: barPreview.pinTop ? 0 : barPreview.r
-                                    color: barPreview.pinTop ? theme.bg.secondary : "transparent"
+                                    color: barPreview.pinTop ? root.Theme.bg.secondary : "transparent"
                                     Rectangle { // logo
                                         x: parent.height * 0.4; anchors.verticalCenter: parent.verticalCenter
-                                        width: parent.height * 0.4; height: width; radius: width * 0.3; color: theme.accent
+                                        width: parent.height * 0.4; height: width; radius: width * 0.3; color: root.Theme.accent
                                     }
                                     Text { // file name beside the logo
                                         visible: barPreview.fileName
                                         x: parent.height * 1.0; anchors.verticalCenter: parent.verticalCenter
                                         text: "big_buck_bunny_1080p.mp4"
-                                        color: theme.fg.primary
+                                        color: root.Theme.fg.primary
                                         font.pixelSize: Math.max(8, parent.height * 0.42); font.weight: Font.DemiBold
                                     }
                                     Rectangle { // VLC's media title, centred
                                         visible: !barPreview.fileName && barPreview.pinTop
                                         anchors.centerIn: parent
-                                        width: parent.width * 0.3; height: parent.height * 0.22; radius: height / 2; color: Qt.alpha(theme.fg.primary, 0.5)
+                                        width: parent.width * 0.3; height: parent.height * 0.22; radius: height / 2; color: Qt.alpha(root.Theme.fg.primary, 0.5)
                                     }
                                 }
                                 Rectangle { // the bar
@@ -569,7 +566,7 @@ FocusScope {
                                        : barPreview.atTop ? pVideo.y + inset
                                        : pVideo.y + pVideo.height - height - inset
                                     radius: !barPreview.floating ? 0 : barPreview.s === "pill" ? height / 2 : VLCStyle.dp(10, VLCStyle.scale)
-                                    color: Qt.alpha((barPreview.pinBar || barPreview.s === "docked") ? theme.bg.secondary : theme.bg.primary,
+                                    color: Qt.alpha((barPreview.pinBar || barPreview.s === "docked") ? root.Theme.bg.secondary : root.Theme.bg.primary,
                                                     (barPreview.s === "minimal" && !barPreview.pinBar) ? 0 : (barPreview.pinBar || barPreview.s === "docked") ? 1 : 0.94)
                                     Behavior on width { NumberAnimation { duration: VLCStyle.duration_long; easing.type: VLCStyle.easing_enter } }
                                     Behavior on height { NumberAnimation { duration: VLCStyle.duration_long; easing.type: VLCStyle.easing_enter } }
@@ -579,8 +576,8 @@ FocusScope {
                                         anchors { left: parent.left; right: parent.right; leftMargin: parent.height * 0.4; rightMargin: parent.height * 0.4 }
                                         y: barPreview.s === "pill" && !barPreview.pinBar ? parent.height * 0.5 - height / 2 : parent.height * 0.22
                                         height: Math.max(2, parent.height * 0.07); radius: height / 2
-                                        color: Qt.alpha(theme.fg.primary, 0.2)
-                                        Rectangle { width: parent.width * 0.38; height: parent.height; radius: height / 2; color: theme.accent }
+                                        color: Qt.alpha(root.Theme.fg.primary, 0.2)
+                                        Rectangle { width: parent.width * 0.38; height: parent.height; radius: height / 2; color: root.Theme.accent }
                                     }
                                     Row { // playback group: previous, play, next
                                         id: pPlay
@@ -598,8 +595,8 @@ FocusScope {
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 width: index === 1 ? pBar.height * 0.42 : pBar.height * 0.18
                                                 height: width; radius: width / 2
-                                                color: index === 1 ? "transparent" : theme.fg.primary
-                                                border.color: theme.accent
+                                                color: index === 1 ? "transparent" : root.Theme.fg.primary
+                                                border.color: root.Theme.accent
                                                 border.width: index === 1 ? Math.max(2, width * 0.12) : 0
                                             }
                                         }
@@ -612,7 +609,7 @@ FocusScope {
                                         Behavior on x { NumberAnimation { duration: VLCStyle.duration_long; easing.type: VLCStyle.easing_enter } }
                                         Repeater {
                                             model: 3
-                                            Rectangle { width: pBar.height * 0.16; height: width; radius: width * 0.3; color: Qt.alpha(theme.fg.primary, 0.75) }
+                                            Rectangle { width: pBar.height * 0.16; height: width; radius: width * 0.3; color: Qt.alpha(root.Theme.fg.primary, 0.75) }
                                         }
                                     }
                                 }
@@ -620,7 +617,7 @@ FocusScope {
                                     anchors.fill: parent
                                     radius: barPreview.r
                                     color: "transparent"
-                                    border.color: theme.border
+                                    border.color: root.Theme.border
                                     border.width: VLCStyle.border
                                 }
                             }
@@ -629,24 +626,24 @@ FocusScope {
                                 width: parent.width
                                 height: cardCol.implicitHeight + VLCStyle.margin_normal * 2
                                 radius: VLCStyle.dp(12, VLCStyle.scale)
-                                color: theme.bg.secondary
+                                color: root.Theme.bg.secondary
                                 border.width: root.flashId === modelData.id ? VLCStyle.dp(2, VLCStyle.scale) : VLCStyle.border
-                                border.color: root.flashId === modelData.id ? theme.accent : theme.border
+                                border.color: root.flashId === modelData.id ? root.Theme.accent : root.Theme.border
                                 Behavior on border.color { ColorAnimation { duration: VLCStyle.duration_long } }
 
                                 Column {
                                     id: cardCol
                                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: VLCStyle.margin_normal }
                                     spacing: VLCStyle.margin_xsmall
-                                    Widgets.ListLabel { text: modelData.name; color: theme.fg.primary; font.weight: Font.DemiBold }
-                                    Widgets.CaptionLabel { width: parent.width; text: modelData.help; color: theme.fg.secondary; wrapMode: Text.Wrap }
+                                    Widgets.ListLabel { text: modelData.name; color: root.Theme.fg.primary; font.weight: Font.DemiBold }
+                                    Widgets.CaptionLabel { width: parent.width; text: modelData.help; color: root.Theme.fg.secondary; wrapMode: Text.Wrap }
                                     // VLZ: a setting that Lite mode overrides says so, and its chips can't be changed
                                     readonly property bool locked: (root.revision, modelData.locked !== undefined && modelData.locked())
                                     Widgets.CaptionLabel {
                                         visible: cardCol.locked
                                         width: parent.width
                                         text: qsTr("Lite mode is on, so this is on its Lite setting. Turn Lite mode off to change it.")
-                                        color: theme.accent
+                                        color: root.Theme.accent
                                         wrapMode: Text.Wrap
                                     }
                                     Flow {
@@ -664,15 +661,15 @@ FocusScope {
                                                 width: chipLabel.implicitWidth + VLCStyle.margin_normal * 2
                                                 height: VLCStyle.dp(30, VLCStyle.scale)
                                                 radius: height / 2
-                                                color: selected ? theme.accent : (chipHover.hovered ? theme.bg.primary : "transparent")
+                                                color: selected ? root.Theme.accent : (chipHover.hovered ? root.Theme.bg.primary : "transparent")
                                                 border.width: VLCStyle.border
-                                                border.color: selected ? theme.accent : theme.border
+                                                border.color: selected ? root.Theme.accent : root.Theme.border
                                                 Behavior on color { ColorAnimation { duration: VLCStyle.duration_short } }
                                                 Widgets.ListLabel {
                                                     id: chipLabel
                                                     anchors.centerIn: parent
                                                     text: modelData[1]
-                                                    color: parent.selected ? theme.bg.primary : theme.fg.primary
+                                                    color: parent.selected ? root.Theme.bg.primary : root.Theme.fg.primary
                                                 }
                                                 HoverHandler { id: chipHover }
                                                 TapHandler { onTapped: { setting.set(modelData[0]); root.revision++ } }
@@ -684,8 +681,8 @@ FocusScope {
                                         width: actLabel.implicitWidth + VLCStyle.margin_large * 2
                                         height: VLCStyle.dp(32, VLCStyle.scale)
                                         radius: VLCStyle.button_radius
-                                        color: actHover.hovered ? Qt.lighter(theme.accent, 1.1) : theme.accent
-                                        Widgets.ListLabel { id: actLabel; anchors.centerIn: parent; text: modelData.action ?? ""; color: theme.bg.primary; font.weight: Font.DemiBold }
+                                        color: actHover.hovered ? Qt.lighter(root.Theme.accent, 1.1) : root.Theme.accent
+                                        Widgets.ListLabel { id: actLabel; anchors.centerIn: parent; text: modelData.action ?? ""; color: root.Theme.bg.primary; font.weight: Font.DemiBold }
                                         HoverHandler { id: actHover }
                                         TapHandler { onTapped: modelData.run() }
                                     }

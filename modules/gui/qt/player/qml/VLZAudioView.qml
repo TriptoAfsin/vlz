@@ -51,23 +51,20 @@ FocusScope {
     readonly property string trackText: (playlistModel.count > 1)
         ? qsTr("Track %1 of %2").arg(playlistModel.currentIndex + 1).arg(playlistModel.count) : ""
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     // VLZ: the skin's colours: the app theme, or the skin's own theme (Settings › Audio player › Colours)
     readonly property var ownPalette: VLZSettings.audioTheme !== "app" ? VLZSettings.themePalette(VLZSettings.audioTheme) : null
     readonly property QtObject palette_: QtObject {
         id: pal
-        readonly property color bg: root.ownPalette ? root.ownPalette.bg : theme.bg.primary
-        readonly property color panel: root.ownPalette ? root.ownPalette.panel : theme.bg.secondary
-        readonly property color line: root.ownPalette ? root.ownPalette.line : theme.border
-        readonly property color text: root.ownPalette ? root.ownPalette.text : theme.fg.primary
-        readonly property color muted: root.ownPalette ? root.ownPalette.muted : theme.fg.secondary
-        readonly property color accent: root.ownPalette ? root.ownPalette.accent : theme.accent
+        readonly property color bg: root.ownPalette ? root.ownPalette.bg : root.Theme.bg.primary
+        readonly property color panel: root.ownPalette ? root.ownPalette.panel : root.Theme.bg.secondary
+        readonly property color line: root.ownPalette ? root.ownPalette.line : root.Theme.border
+        readonly property color text: root.ownPalette ? root.ownPalette.text : root.Theme.fg.primary
+        readonly property color muted: root.ownPalette ? root.ownPalette.muted : root.Theme.fg.secondary
+        readonly property color accent: root.ownPalette ? root.ownPalette.accent : root.Theme.accent
         readonly property color highlight: root.ownPalette ? Qt.tint(root.ownPalette.panel, Qt.alpha(root.ownPalette.accent, 0.18))
-                                                          : theme.bg.highlight
+                                                          : root.Theme.bg.highlight
     }
 
     PlaylistListModel {

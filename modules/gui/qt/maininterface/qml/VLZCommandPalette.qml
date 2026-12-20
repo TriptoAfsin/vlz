@@ -37,14 +37,11 @@ FocusScope {
     opacity: open ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: VLCStyle.duration_short; easing.type: open ? VLCStyle.easing_enter : VLCStyle.easing_exit } }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
     // a raised surface on any theme: a light tint on dark backgrounds, a slight shade on light ones
-    readonly property bool darkTheme: theme.bg.primary.hslLightness < 0.5
-    readonly property color raised: Qt.tint(theme.bg.primary, darkTheme ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(0, 0, 0, 0.03))
-    readonly property color raisedMore: Qt.tint(theme.bg.primary, darkTheme ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.07))
+    readonly property bool darkTheme: root.Theme.bg.primary.hslLightness < 0.5
+    readonly property color raised: Qt.tint(root.Theme.bg.primary, darkTheme ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(0, 0, 0, 0.03))
+    readonly property color raisedMore: Qt.tint(root.Theme.bg.primary, darkTheme ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.07))
 
     // the interface's own window shortcuts (menus/qml/GlobalShortcuts.qml), plus VLZ pages
     readonly property var appCommands: [
@@ -123,7 +120,7 @@ FocusScope {
         radius: VLCStyle.dp(14, VLCStyle.scale)
         color: root.raised
         border.width: VLCStyle.border
-        border.color: theme.border
+        border.color: root.Theme.border
         clip: true
 
         scale: root.open ? 1 : 0.97
@@ -138,8 +135,8 @@ FocusScope {
                 id: search
                 anchors { fill: parent; leftMargin: VLCStyle.margin_normal; rightMargin: VLCStyle.margin_normal }
                 verticalAlignment: TextInput.AlignVCenter
-                color: theme.fg.primary
-                selectionColor: theme.accent
+                color: root.Theme.fg.primary
+                selectionColor: root.Theme.accent
                 font.pixelSize: VLCStyle.fontSize_large
                 onTextChanged: root.filter()
                 Keys.onEscapePressed: root.close()
@@ -152,10 +149,10 @@ FocusScope {
                 anchors { verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: VLCStyle.margin_normal }
                 visible: search.text === ""
                 text: qsTr("Type a command or a key, e.g. fullscreen, subtitle, Ctrl")
-                color: theme.fg.secondary
+                color: root.Theme.fg.secondary
                 font.pixelSize: VLCStyle.fontSize_large
             }
-            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: VLCStyle.border; color: theme.border }
+            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: VLCStyle.border; color: root.Theme.border }
         }
 
         ListView {
@@ -181,7 +178,7 @@ FocusScope {
                     anchors { verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: VLCStyle.margin_normal; right: caps.left; rightMargin: VLCStyle.margin_small }
                     text: row.modelData.label
                     elide: Text.ElideRight
-                    color: theme.fg.primary
+                    color: root.Theme.fg.primary
                 }
 
                 Row { // key caps, one group per binding
@@ -202,8 +199,8 @@ FocusScope {
                                     radius: VLCStyle.dp(5, VLCStyle.scale)
                                     color: root.raised
                                     border.width: VLCStyle.border
-                                    border.color: theme.border
-                                    Widgets.CaptionLabel { id: capLabel; anchors.centerIn: parent; text: parent.modelData; color: theme.fg.primary }
+                                    border.color: root.Theme.border
+                                    Widgets.CaptionLabel { id: capLabel; anchors.centerIn: parent; text: parent.modelData; color: root.Theme.fg.primary }
                                 }
                             }
                         }
@@ -212,7 +209,7 @@ FocusScope {
                         visible: row.modelData.keys.length === 0
                         anchors.verticalCenter: parent.verticalCenter
                         text: qsTr("no keys")
-                        color: theme.fg.secondary
+                        color: root.Theme.fg.secondary
                     }
                 }
 
@@ -224,23 +221,23 @@ FocusScope {
                 anchors.centerIn: parent
                 visible: list.count === 0
                 text: qsTr("No command matches.")
-                color: theme.fg.secondary
+                color: root.Theme.fg.secondary
             }
         }
         Item { // key hints
             id: footer
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: VLCStyle.dp(34, VLCStyle.scale)
-            Rectangle { width: parent.width; height: VLCStyle.border; color: theme.border }
+            Rectangle { width: parent.width; height: VLCStyle.border; color: root.Theme.border }
             Widgets.CaptionLabel {
                 anchors { verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: VLCStyle.margin_normal }
                 text: qsTr("↑ ↓ to move    Enter to run    Esc to close")
-                color: theme.fg.secondary
+                color: root.Theme.fg.secondary
             }
             Widgets.CaptionLabel {
                 anchors { verticalCenter: parent.verticalCenter; right: parent.right; rightMargin: VLCStyle.margin_normal }
                 text: qsTr("%1 commands").arg(list.count)
-                color: theme.fg.secondary
+                color: root.Theme.fg.secondary
             }
         }
     }

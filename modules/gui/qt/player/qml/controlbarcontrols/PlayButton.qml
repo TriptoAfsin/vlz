@@ -256,8 +256,8 @@ T.Control {
 
             // VLZ: the ring follows the accent colour (VLC's orange gradient on the default accent)
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.darker(theme.accent, 1.08) }
-                GradientStop { position: 1.0; color: Qt.lighter(theme.accent, 1.12) }
+                GradientStop { position: 0.0; color: Qt.darker(root.Theme.accent, 1.08) }
+                GradientStop { position: 1.0; color: Qt.lighter(root.Theme.accent, 1.12) }
             }
 
             Widgets.RoundedRectangleShadow {
