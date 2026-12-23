@@ -9,7 +9,7 @@ param(
     [string] $IdentityName = 'VLZ.Placeholder',
     [string] $Publisher = 'CN=VLZ-Placeholder',
     [string] $PublisherDisplayName = 'VLZ',
-    [string] $DisplayName = 'VLZ'
+    [string] $DisplayName = 'VLZ Media Player'  # the name reserved in Partner Center; the Store refuses any other
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path (Split-Path $PSScriptRoot))
