@@ -1,0 +1,23 @@
+VLZ LICENCE NOTICE
+
+VLZ is a modified version of VLC media player.
+Copyright (C) VideoLAN, the VLC authors (AUTHORS.txt) and the VLZ contributors.
+VLZ is not affiliated with or endorsed by VideoLAN. VLC and VideoLAN are trademarks of VideoLAN.
+
+VLZ is free software. Its own code is under the GNU General Public License, version 2 or (at your option) any later
+version (COPYING.txt); the libVLC parts are under the GNU Lesser General Public License, version 2.1 or later.
+This built copy also contains libraries under the LGPL version 3 or later (such as live555), so the program as a whole
+is distributed under the GNU General Public License version 3 (COPYING-GPLv3.txt).
+
+You may run, copy, share, resell and modify it under those terms, including copies you paid for. Paying for VLZ pays
+for the packaged download and its updates; it adds no restriction to these rights.
+
+SOURCE CODE
+The complete corresponding source for this version, with the build scripts and the source of every library in it, is
+free to download as VLZ-<version>-source.tar at
+    https://github.com/TriptoAfsin/vlz/releases
+Each library's licence and copyright notices are in its own archive inside that file.
+
+NO WARRANTY
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.

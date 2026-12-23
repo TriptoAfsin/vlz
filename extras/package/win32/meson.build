@@ -1,5 +1,8 @@
 install_data('../../../AUTHORS',   rename : 'AUTHORS.txt', install_dir : '.')
 install_data('../../../COPYING',   rename : 'COPYING.txt', install_dir : '.')
+# VLZ: the built program is under GPLv3 (live555 is LGPLv3+), so ship that text and say so
+install_data('../../vlz/licenses/GPL-3.0.txt', rename : 'COPYING-GPLv3.txt', install_dir : '.')
+install_data('../../vlz/licenses/LICENSE-VLZ.txt', install_dir : '.')
 install_data('../../../NEWS',      rename : 'NEWS.txt',    install_dir : '.')
 install_data('../../../README.md', rename : 'README.txt',  install_dir : '.')
 install_data('../../../THANKS',    rename : 'THANKS.txt',  install_dir : '.')

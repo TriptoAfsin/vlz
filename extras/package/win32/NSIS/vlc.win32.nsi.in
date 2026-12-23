@@ -105,7 +105,7 @@ RequestExecutionLevel admin
     !define MUI_LICENSEPAGE_BUTTON $(^NextBtn)
     !define MUI_LICENSEPAGE_TEXT_BOTTOM "$(License_NextText)"
     !define MUI_PAGE_CUSTOMFUNCTION_PRE PageSkipPre
-    !insertmacro MUI_PAGE_LICENSE "COPYING.txt"
+    !insertmacro MUI_PAGE_LICENSE "LICENSE-VLZ.txt" ; VLZ
   ; Components page
     !define MUI_PAGE_CUSTOMFUNCTION_PRE PageComponentsPre
     !insertmacro MUI_PAGE_COMPONENTS
