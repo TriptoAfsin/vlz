@@ -515,6 +515,11 @@ if [ -n "$PREBUILT_FAILED" ]; then
     fi
 else
     make -j$JOBS tools
+    # VLZ: VideoLAN's prebuilt libdvdread has libdvdcss (DVD decryption) linked in. Rebuild it without, and remove
+    # libdvdcss so nothing else can link it.
+    rm -f "$CONTRIB_DIR"/lib/libdvdcss* "$CONTRIB_DIR"/lib/pkgconfig/libdvdcss.pc .dvdread
+    rm -rf "$CONTRIB_DIR"/include/dvdcss dvdread
+    make -j$JOBS .dvdread
 fi
 cd "$BUILD_PATH"
 

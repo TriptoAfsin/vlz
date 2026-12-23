@@ -33,9 +33,10 @@ dvdread: libdvdread-$(LIBDVDREAD_VERSION).tar.xz .sum-dvdread
 	$(UNPACK)
 	$(MOVE)
 
-DEPS_dvdread = dvdcss $(DEPS_dvdcss)
+# VLZ: no libdvdcss, so VLZ doesn't ship DVD decryption (extras/vlz/store/README.md). Unencrypted DVDs still play.
+DEPS_dvdread =
 
-DVDREAD_CONF := -Dlibdvdcss=enabled
+DVDREAD_CONF := -Dlibdvdcss=disabled
 
 .dvdread: dvdread crossfile.meson
 	$(REQUIRE_GPL)
