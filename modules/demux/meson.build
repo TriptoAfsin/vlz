@@ -451,9 +451,9 @@ endif
 
 # GME
 gme_dep = dependency('libgme', required: get_option('gme'))
-if host_system == 'windows' and gme_dep.found() and gme_dep.type_name() == 'pkgconfig'
+if host_system == 'windows' and cc.get_id() == 'gcc' and gme_dep.found() and gme_dep.type_name() == 'pkgconfig'
     # VLZ: libgme.pc links -lgcc_s, a DLL nobody ships, so the plugin failed to load (error 126).
-    # Link the GCC and C++ runtimes statically instead.
+    # Link the GCC and C++ runtimes statically instead. GCC only: LLVM (ARM64) has libc++, and build.sh links it statically.
     gme_dep = declare_dependency(
         dependencies: [gme_dep.partial_dependency(compile_args: true, includes: true),
                        cc.find_library('stdc++', static: true),
