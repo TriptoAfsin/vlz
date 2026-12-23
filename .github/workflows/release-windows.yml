@@ -3,6 +3,7 @@
 # Run it from the Actions tab (Run workflow) to get the files as a build artifact, or push a tag like v0.1.0
 # to also publish a GitHub release with them. It cross-compiles in VideoLAN's own Windows build image, the
 # same one VLC's CI uses (see extras/ci/gitlab-ci.yml), with VideoLAN's prebuilt dependencies.
+# x64 uses the GCC image and ARM64 the LLVM/UCRT one, as VideoLAN does (its GCC has no Windows ARM64 target).
 name: Release (Windows)
 
 on:
@@ -24,12 +25,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  windows-x64:
+  windows:
+    name: windows-${{ matrix.arch }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep the images in step with VLC_WIN64_IMAGE and VLC_WIN_LLVM_UCRT_IMAGE in extras/ci/gitlab-ci.yml
+        # after each upstream update.
+        include:
+          - arch: x64
+            image: registry.videolan.org/vlc-debian-win64-posix:20261214112038
+            triplet: x86_64-w64-mingw32
+            contribs: win64
+            build_flags: -a x86_64
+            build_dir: win64-meson
+            suffix: win64
+          - arch: arm64
+            image: registry.videolan.org/vlc-debian-llvm-ucrt:20261214112038
+            triplet: aarch64-w64-mingw32
+            contribs: win64-arm-llvm
+            build_flags: -a aarch64 -u -S 0x0A000006  # as upstream's win64-arm-llvm job
+            build_dir: winarm64-ucrt-meson
+            suffix: winarm64
     container:
-      # Keep in step with VLC_WIN64_IMAGE in extras/ci/gitlab-ci.yml after each upstream update.
-      image: registry.videolan.org/vlc-debian-win64-posix:20261214112038
+      image: ${{ matrix.image }}
       options: --user root
     env:
       # GitHub mounts its own /github/home, owned by another user; Wine (Meson runs its compiler checks through
@@ -67,21 +88,24 @@ jobs:
           # and winpthread as DLLs by default, and VLZ doesn't ship them (0.1.0's first build hung on start with a
           # "libgcc_s_seh-1.dll not found" error). Hiding winpthread's import library makes the linker use the
           # static one.
+          # Only for GCC (x64): build.sh already links LLVM's runtime statically.
+          if [ "${{ matrix.arch }}" = x64 ]; then
           export LDFLAGS="-static-libgcc -static-libstdc++"
           # (both libwinpthread.dll.a and libpthread.dll.a: GCC's posix threads link -lpthread)
           for f in $(find /usr -path '*x86_64-w64-mingw32*' -name 'lib*pthread*.dll.a' 2>/dev/null); do
             mv "$f" "$f.vlz-static" && echo "static winpthread: hid $f"
           done
+          fi
           # VideoLAN's prebuilt dependencies for VLZ's upstream base (see UPSTREAM.md); without them
           # every dependency, Qt included, is compiled from source, which takes hours.
-          url="https://artifacts.videolan.org/vlc/win64/vlc-contrib-x86_64-w64-mingw32-$(cat .vlz-contrib-sha).tar.zst"
+          url="https://artifacts.videolan.org/vlc/${{ matrix.contribs }}/vlc-contrib-${{ matrix.triplet }}-$(cat .vlz-contrib-sha).tar.zst"
           if curl -sfI "$url" > /dev/null; then
             export VLC_PREBUILT_CONTRIBS_URL="$url"
             echo "Using prebuilt dependencies: $url"
           else
             echo "::warning::No prebuilt dependencies at $url; building them from source (slow)."
           fi
-          FLAGS="-a x86_64 -p -m -r"
+          FLAGS="${{ matrix.build_flags }} -p -m -r"
           # LTO only when asked for (see the lto input): releases build without it until the strndup check is fixed
           if [ "${{ inputs.lto }}" = "true" ]; then
             FLAGS="$FLAGS -t"
@@ -93,19 +117,19 @@ jobs:
           # build.sh -r already installs and packages; this only fills in what's missing, with build.sh's own
           # Meson and Ninja (the image's older Meson can't read the build folder)
           export PATH="$GITHUB_WORKSPACE/extras/tools/build/bin:$PATH"
-          cd win64-meson
-          if ! ls vlz-*-win64.exe vlz-*-win64.7z > /dev/null 2>&1; then
+          cd ${{ matrix.build_dir }}
+          if ! ls vlz-*-${{ matrix.suffix }}.exe vlz-*-${{ matrix.suffix }}.7z > /dev/null 2>&1; then
             meson install --strip --no-rebuild
             ninja package-win32-7zip package-win32-exe
           fi
-          ls -la vlz-*-win64.exe vlz-*-win64.7z
+          ls -la vlz-*-${{ matrix.suffix }}.exe vlz-*-${{ matrix.suffix }}.7z
 
       - name: Check DLL imports
         run: |
           # nothing may need a MinGW runtime DLL that VLZ doesn't ship, or VLZ won't start (or a plugin won't load)
           bad=0
-          for f in $(find win64-meson/vlc-win64 -name '*.exe' -o -name '*.dll'); do
-            deps=$(x86_64-w64-mingw32-objdump -p "$f" | awk '/DLL Name/ {print $3}' | grep -iE '^(libgcc_s|libwinpthread|libstdc\+\+|libssp)' || true)
+          for f in $(find ${{ matrix.build_dir }}/vlc-* -name '*.exe' -o -name '*.dll'); do
+            deps=$(${{ matrix.triplet }}-objdump -p "$f" | awk '/DLL Name/ {print $3}' | grep -iE '^(libgcc_s|libwinpthread|libstdc\+\+|libssp|libc\+\+|libunwind)' || true)
             if [ -n "$deps" ]; then echo "::error::$f needs $deps"; bad=1; fi
           done
           [ "$bad" = 0 ] && echo "no MinGW runtime DLLs needed"
@@ -114,42 +138,177 @@ jobs:
       - name: Collect files
         run: |
           mkdir -p dist
-          exe=$(find win64-meson -maxdepth 1 -name 'vlz-*-win64*.exe' ! -name '*spad*' | head -n 1)  # named after the VLZ version
-          sz=$(find win64-meson -maxdepth 1 -name 'vlz-*-win64*.7z' ! -name '*debug*' | head -n 1)
+          exe=$(find ${{ matrix.build_dir }} -maxdepth 1 -name 'vlz-*-${{ matrix.suffix }}*.exe' ! -name '*spad*' | head -n 1)  # named after the VLZ version
+          sz=$(find ${{ matrix.build_dir }} -maxdepth 1 -name 'vlz-*-${{ matrix.suffix }}*.7z' ! -name '*debug*' | head -n 1)
           test -n "$exe" && test -n "$sz"
-          cp "$exe" "dist/VLZ-${VLZ_VERSION}-windows-x64-setup.exe"
-          cp "$sz"  "dist/VLZ-${VLZ_VERSION}-windows-x64-portable.7z"
-          cd dist && sha256sum * > "sha256-${VLZ_VERSION}.txt" && cat "sha256-${VLZ_VERSION}.txt"
+          cp "$exe" "dist/VLZ-${VLZ_VERSION}-windows-${{ matrix.arch }}-setup.exe"
+          cp "$sz"  "dist/VLZ-${VLZ_VERSION}-windows-${{ matrix.arch }}-portable.7z"
+          cd dist && sha256sum *
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VLZ-${{ env.VLZ_VERSION }}-windows-x64
+          name: VLZ-${{ env.VLZ_VERSION }}-windows-${{ matrix.arch }}
           path: dist/*
           retention-days: 14
 
       - name: Upload symbols
         # The shipped DLLs are stripped. These copies keep their symbol table, so a crash offset from Windows'
-        # event log (Faulting module, Fault offset) can be named with x86_64-w64-mingw32-nm or addr2line.
+        # event log (Faulting module, Fault offset) can be named with <triplet>-nm or addr2line.
         uses: actions/upload-artifact@v4
         with:
-          name: VLZ-${{ env.VLZ_VERSION }}-windows-x64-symbols
+          name: symbols-VLZ-${{ env.VLZ_VERSION }}-windows-${{ matrix.arch }}
           path: |
-            win64-meson/modules/libqt_plugin.dll
-            win64-meson/src/libvlccore.dll
-            win64-meson/lib/libvlc.dll
+            ${{ matrix.build_dir }}/modules/libqt_plugin.dll
+            ${{ matrix.build_dir }}/src/libvlccore.dll
+            ${{ matrix.build_dir }}/lib/libvlc.dll
           retention-days: 14
 
+  store-msix:
+    # Unsigned packages for the Microsoft Store (extras/vlz/store/README.md), each made on a machine of its own
+    # architecture: plugins.dat has to be generated by the build itself, and the build gets a real playback test.
+    name: store-msix-${{ matrix.arch }}
+    needs: windows
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, runner: windows-latest }
+          - { arch: arm64, runner: windows-11-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          pattern: VLZ-*-windows-${{ matrix.arch }}
+          path: build
+
+      - name: Unpack
+        shell: pwsh
+        run: |
+          $z = (Get-ChildItem build -Recurse -Filter *-portable.7z).FullName
+          7z x -y -oapp $z | Out-Null
+          $exe = Get-ChildItem app -Recurse -Filter vlz.exe
+          "APP=$($exe.DirectoryName)" >> $env:GITHUB_ENV
+          "VLZ_FILE=$((Split-Path $z -Leaf) -replace '-portable.7z$','.msix')" >> $env:GITHUB_ENV
+
+      - name: Plugin cache
+        shell: pwsh
+        run: |
+          # the package folder is read-only once installed, so the cache must be in it
+          & "$env:APP\vlc-cache-gen.exe" "$env:APP\plugins"
+          if (-not (Test-Path "$env:APP\plugins\plugins.dat")) { throw 'no plugins.dat' }
+
+      - name: Playback test
+        shell: pwsh
+        run: |
+          # 1 s of silence as a WAV, played without a window; proves the core and plugins load on this architecture
+          $n = 88200; $b = [Collections.Generic.List[byte]]::new()
+          $b.AddRange([Text.Encoding]::ASCII.GetBytes('RIFF')); $b.AddRange([BitConverter]::GetBytes([int](36 + $n)))
+          $b.AddRange([Text.Encoding]::ASCII.GetBytes('WAVEfmt ')); $b.AddRange([BitConverter]::GetBytes([int]16))
+          foreach ($x in 1, 1) { $b.AddRange([BitConverter]::GetBytes([int16]$x)) }
+          foreach ($x in 44100, 88200) { $b.AddRange([BitConverter]::GetBytes([int]$x)) }
+          foreach ($x in 2, 16) { $b.AddRange([BitConverter]::GetBytes([int16]$x)) }
+          $b.AddRange([Text.Encoding]::ASCII.GetBytes('data')); $b.AddRange([BitConverter]::GetBytes([int]$n))
+          $b.AddRange([byte[]]::new($n)); [IO.File]::WriteAllBytes("$PWD\t.wav", $b.ToArray())
+          $p = Start-Process "$env:APP\vlz.exe" -PassThru -ArgumentList '-I', 'dummy', '--aout=adummy', '--play-and-exit',
+              '--verbose=2', '--file-logging', "--logfile=$PWD\vlz.log", "$PWD\t.wav"
+          $null = $p.Handle  # keeps ExitCode readable
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); Get-Content vlz.log -Tail 40; throw 'VLZ hung' }
+          Get-Content vlz.log -Tail 15
+          if ($p.ExitCode) { throw ('exit code 0x{0:X}' -f $p.ExitCode) }
+          if (-not (Select-String -Path vlz.log -Pattern 'using demux module "wav"' -Quiet)) { throw 'the WAV was not played' }
+
+      - name: Pack
+        shell: powershell
+        env:
+          NAME: ${{ vars.STORE_IDENTITY_NAME }}
+          PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+          PUBLISHER_NAME: ${{ vars.STORE_PUBLISHER_NAME }}
+        run: |
+          $id = @{}
+          if ($env:NAME -and $env:PUBLISHER -and $env:PUBLISHER_NAME) {
+            $id = @{ IdentityName = $env:NAME; Publisher = $env:PUBLISHER; PublisherDisplayName = $env:PUBLISHER_NAME }
+          } else { Write-Output '::warning::STORE_* variables not set: the package has a placeholder identity and the Store will refuse it' }
+          extras\vlz\store\make-msix.ps1 -Source $env:APP -Arch ${{ matrix.arch }} -Out "$PWD\$env:VLZ_FILE" @id
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-${{ env.VLZ_FILE }}
+          path: ${{ env.VLZ_FILE }}
+          retention-days: 14
+
+  source:
+    # The GPL's complete corresponding source: this repository and every dependency's source archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: registry.videolan.org/vlc-debian-llvm-ucrt:20261214112038
+      options: --user root
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Bundle
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          v="${GITHUB_REF_NAME#v}"; [ "$GITHUB_REF_TYPE" = tag ] || v="$(tr -d '[:space:]' < extras/vlz/VERSION)-dev.${GITHUB_RUN_NUMBER}"
+          ./extras/vlz/scripts/source-bundle.sh "$v" dist
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: VLZ-source
+          path: dist/*
+          compression-level: 0
+          retention-days: 14
+
+  publish:
+    # one job, so the two architectures can't race on the same release and share one checksum file
+    needs: [windows, store-msix, source]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Version
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          echo "VLZ_VERSION=$v" >> "$GITHUB_ENV"
+          case "$v" in *-*) echo "VLZ_PRERELEASE=true" >> "$GITHUB_ENV";; *) echo "VLZ_PRERELEASE=false" >> "$GITHUB_ENV";; esac
+
+      - name: Download the builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: VLZ-*
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        run: cd dist && sha256sum VLZ-* > "sha256-${VLZ_VERSION}.txt" && cat "sha256-${VLZ_VERSION}.txt"
+
       - name: Write release notes
-        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           base=$(cat .vlz-base 2>/dev/null || echo unknown)
           cat > notes.md <<EOF
-          VLZ ${VLZ_VERSION} for Windows (x64), a personal fork of [VLC media player](https://www.videolan.org/vlc/).
+          VLZ ${VLZ_VERSION} for Windows (x64 and ARM64), a personal fork of [VLC media player](https://www.videolan.org/vlc/).
           All credit for the engine and codecs goes to VideoLAN and VLC's contributors. VLZ isn't affiliated with VideoLAN.
 
-          - **Setup:** \`VLZ-${VLZ_VERSION}-windows-x64-setup.exe\`
-          - **Portable:** \`VLZ-${VLZ_VERSION}-windows-x64-portable.7z\`. Unpack it and add an empty \`portable\` folder next to \`vlz.exe\` to keep settings beside it.
+          - **Setup:** \`VLZ-${VLZ_VERSION}-windows-x64-setup.exe\`, or \`-arm64-setup.exe\` for ARM PCs (Snapdragon)
+          - **Portable:** \`VLZ-${VLZ_VERSION}-windows-x64-portable.7z\` or \`-arm64-portable.7z\`. Unpack it and add an empty \`portable\` folder next to \`vlz.exe\` to keep settings beside it.
+          - **Source** (GPL, with every library): \`VLZ-${VLZ_VERSION}-source.tar\`
           - Checksums: \`sha256-${VLZ_VERSION}.txt\`
 
           Built on VLC upstream \`${base}\`. The files aren't code-signed, so Windows SmartScreen may warn on first run.
@@ -157,7 +316,6 @@ jobs:
           sed -i 's/^          //' notes.md
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           name: VLZ ${{ env.VLZ_VERSION }}

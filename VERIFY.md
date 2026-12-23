@@ -105,7 +105,7 @@ Single runs vary, so call small differences "within noise" unless they repeat.
 
 ## 5. Releases
 
-Only when the owner asks. Windows x64 only: VLZ is for the owner's Windows PC.
+Only when the owner asks. Windows x64 and ARM64. The Microsoft Store packages: [`extras/vlz/store/README.md`](extras/vlz/store/README.md).
 
 1. Run **Actions › Release (Windows) › Run workflow** first. It builds the setup `.exe` and the portable `.7z` in
    VideoLAN's build image and attaches them to the run as an artifact. Install it on Windows and run §4 on it.
@@ -113,6 +113,6 @@ Only when the owner asks. Windows x64 only: VLZ is for the owner's Windows PC.
    workflow builds again and publishes a pre-release named `VLZ <version>` with the setup, the portable `.7z` and
    `sha256-<version>.txt`. Notes credit VLC and name the upstream base from `.vlz-base`.
 3. After an upstream update, bump the Docker image in `.github/workflows/release-windows.yml` to match
-   `VLC_WIN64_IMAGE` in `extras/ci/gitlab-ci.yml`.
+   `VLC_WIN64_IMAGE` (x64) and `VLC_WIN_LLVM_UCRT_IMAGE` (ARM64, `source`) in `extras/ci/gitlab-ci.yml`.
 
 The files aren't code-signed, so SmartScreen may warn on first run.

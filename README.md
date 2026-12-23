@@ -40,7 +40,7 @@ Icon files (SVG, PNG from 16 to 512 px, and a Windows `.ico`) are in [`extras/vl
 
 ## Download
 
-Windows x64 builds come from GitHub Actions: see [Releases](https://github.com/TriptoAfsin/vlz/releases) for the setup
+Windows x64 and ARM64 builds come from GitHub Actions: see [Releases](https://github.com/TriptoAfsin/vlz/releases) for the setup
 and the portable `.7z`. There are no Linux or macOS builds; VLZ is made for Windows.
 
 ## Building
@@ -52,6 +52,8 @@ the exact commands used to check a change.
 ```sh
 # WSL / Linux, cross-compiling for Windows x64, with prebuilt contribs
 ./extras/package/win32/build.sh -a x86_64 -p -m
+# ARM64: needs an LLVM/UCRT toolchain, as in VideoLAN's vlc-debian-llvm-ucrt image
+./extras/package/win32/build.sh -a aarch64 -p -m -u -S 0x0A000006
 ```
 
 ## Branches and remotes
@@ -85,3 +87,7 @@ All credit for the media engine, the codecs and the original interface goes to t
 
 VLZ keeps VLC's licensing: the application is **GPLv2 or later** ([`COPYING`](COPYING)), and libVLC is
 **LGPLv2.1 or later** ([`COPYING.LIB`](COPYING.LIB)). Every VLZ change is released under the same terms.
+The built downloads include LGPLv3 libraries, so as a whole they are under **GPLv3**
+([`LICENSE-VLZ.txt`](extras/vlz/licenses/LICENSE-VLZ.txt)). Each release has the complete source as `VLZ-<version>-source.tar`.
+
+VLZ doesn't include libdvdcss, so it plays DVDs without copy protection only.
