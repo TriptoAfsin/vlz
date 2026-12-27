@@ -40,6 +40,11 @@ Icon files (SVG, PNG from 16 to 512 px, and a Windows `.ico`) are in [`extras/vl
 
 ## Download
 
+> [!IMPORTANT]
+> **VLZ is not malware.** Windows Defender, SmartScreen or another antivirus may warn about or block the download. For files from our [Releases page](https://github.com/TriptoAfsin/vlz/releases), that is a false positive: they aren't code-signed yet, and security tools often distrust new, unsigned apps.
+>
+> VLZ is open source, and its downloads are built from this repository's code by GitHub Actions. To be sure you have the real file, compare its SHA-256 with `sha256-<version>.txt` in the same release. [Why aren't the downloads signed?](#why-arent-the-downloads-signed)
+
 Windows x64 and ARM64 builds come from GitHub Actions: see [Releases](https://github.com/TriptoAfsin/vlz/releases) for the setup
 and the portable `.7z`. There are no Linux or macOS builds; VLZ is made for Windows.
 
