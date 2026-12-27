@@ -287,27 +287,13 @@ ${MementoSection} "$(Name_Section01)" SEC01
 
 skip_uninstall32_cleanup:
 
-  ; Remove previous version first, if this is update
-  ${If} $ReinstallType == "1"
-    FileOpen $UninstallLog "$INSTDIR\uninstall.log" r
-    UninstallLoop:
-      ClearErrors
-      FileRead $UninstallLog $R0
-      IfErrors UninstallEnd
-      Push $R0
-      Call TrimNewLines
-      Pop $R0
-      Delete "$INSTDIR\$R0"
-      Goto UninstallLoop
-    UninstallEnd:
-    FileClose $UninstallLog
-    Delete "$INSTDIR\uninstall.log"
-    Delete "$INSTDIR\uninstall.exe"
-    Push "\"
-    Call RemoveEmptyDirs
+  ; Also remove old plugins on silent upgrades and changes of settings.
+  ${If} $PreviousVersion != ""
+  ${AndIf} $INSTDIR == $PreviousInstallDir
+    Call RemovePreviousFiles
+  ${Else}
+    !insertmacro OpenUninstallLog
   ${EndIf}
-
-  !insertmacro OpenUninstallLog
 
   ; VLC.exe, libvlc.dll
   !insertmacro InstallFile vlz.exe
@@ -315,29 +301,28 @@ skip_uninstall32_cleanup:
   !insertmacro InstallFile vlc-preparser.exe
 
   ; All dlls
-  !insertmacro InstallFile *.dll
+  !insertmacro InstallFiles *.dll required
 
   ; Text files
-  !insertmacro InstallFile *.txt
+  !insertmacro InstallFiles *.txt required
 
   ; Subfolders
-  !insertmacro InstallFolder plugins
-@HAVE_NLS_TRUE@ !insertmacro InstallFolderOptional locale
-  !insertmacro InstallFolder hrtfs
-  !insertmacro InstallFolder filetypes  ; VLZ: file-type icons
-@BUILD_SKINS_TRUE@   !insertmacro InstallFolder skins
-@BUILD_LUA_TRUE@     !insertmacro InstallFolder lua
+  !insertmacro InstallFiles plugins required
+@HAVE_NLS_TRUE@ !insertmacro InstallFiles locale optional
+  !insertmacro InstallFiles hrtfs required
+  !insertmacro InstallFiles filetypes required  ; VLZ: file-type icons
+@BUILD_SKINS_TRUE@   !insertmacro InstallFiles skins required
+@BUILD_LUA_TRUE@     !insertmacro InstallFiles lua required
 
-  ; Generate the cache and add it to uninstall.log
+  ; Generate the plugin cache
   nsExec::ExecToStack '"$INSTDIR\vlc-cache-gen.exe" "$INSTDIR\plugins"'
-  FindFirst $0 $1 "$INSTDIR\plugins\*.dat"
-  FileWrite $UninstallLog "plugins\$1$\r$\n"
-  FindClose $0
-
+  ${If} ${FileExists} "$INSTDIR\plugins\plugins.dat"
+    FileWriteUTF16LE $UninstallLog "plugins\plugins.dat$\r$\n"
+  ${EndIf}
 
   ; URLs
   WriteIniStr "$INSTDIR\${PRODUCT_GROUP} Website.url" "InternetShortcut" "URL" "${PRODUCT_WEB_SITE}"
-  FileWrite $UninstallLog "${PRODUCT_GROUP} Website.url$\r$\n"
+  FileWriteUTF16LE $UninstallLog "${PRODUCT_GROUP} Website.url$\r$\n"
   ; VLZ: removed the VideoLAN documentation and skins links
 
   !insertmacro CloseUninstallLog
@@ -346,7 +331,9 @@ skip_uninstall32_cleanup:
   WriteRegStr HKCR Applications\vlz.exe "" ""
   WriteRegStr HKCR Applications\vlz.exe "FriendlyAppName" "${PRODUCT_NAME}"
   WriteRegStr HKCR Applications\vlz.exe\shell\Open "" "$(ContextMenuEntry_PlayWith)"
+  WriteRegStr HKCR Applications\vlz.exe\shell\Open "MultiSelectModel" "Player"
   WriteRegStr HKCR Applications\vlz.exe\shell\Open\command "" '"$INSTDIR\vlz.exe" --started-from-file "%1"'
+  ; VLZ: no Explorer verb COM server: VLC_VERB_CLSID is VLC's own class, and an installed VLC registers it too
   !insertmacro MacroAllExtensions RegisterExtensionMacro
 @BUILD_SKINS_TRUE@   !insertmacro MacroSkinExtensions RegisterSkinExtensionMacro
 
@@ -789,6 +776,9 @@ Section -Post
     "VersionMajor"  "@VERSION_MAJOR@"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" \
     "VersionMinor" "@VERSION_MINOR@"
+
+  ; Tell Explorer that the file associations changed (icons)
+  ${RefreshShellIcons}
 SectionEnd
 
 ;;;;;;;;;;;;;;;;;;;;;;;;
@@ -803,6 +793,7 @@ Section "un.$(Name_Section91)" SEC91
   !insertmacro MacroAllExtensions UnRegisterExtensionSection
   !insertmacro MacroSkinExtensions UnRegisterExtensionSection
   !insertmacro DeleteContextMenuExt "Directory"
+  ; VLZ: VLC_VERB_CLSID belongs to VLC; VLZ never registers it, so it must not delete it
 
 !ifdef INSTALL_ACTIVEX
   ;remove activex plugin
@@ -841,10 +832,10 @@ Section "un.$(Name_Section91)" SEC91
   RMDir "$SMPROGRAMS\${PRODUCT_PUBLISHER}"
   RMDir /r $SMPROGRAMS\${PRODUCT_PUBLISHER}
 
-  FileOpen $UninstallLog "$INSTDIR\uninstall.log" r
+  FileOpen $UninstallLog "$INSTDIR\${VLC_LOG}" r
   UninstallLoop:
     ClearErrors
-    FileRead $UninstallLog $R0
+    FileReadUTF16LE $UninstallLog $R0
     IfErrors UninstallEnd
     Push $R0
     Call un.TrimNewLines
@@ -853,7 +844,7 @@ Section "un.$(Name_Section91)" SEC91
     Goto UninstallLoop
   UninstallEnd:
   FileClose $UninstallLog
-  Delete "$INSTDIR\uninstall.log"
+  Delete "$INSTDIR\${VLC_LOG}"
   Delete "$INSTDIR\uninstall.exe"
   Push "\"
   Call un.RemoveEmptyDirs
@@ -901,6 +892,9 @@ Section "un.$(Name_Section91)" SEC91
 
   DeleteRegKey ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}"
   DeleteRegKey HKLM "${PRODUCT_DIR_REGKEY}"
+
+  ; Tell Explorer that the file associations changed (icons)
+  ${RefreshShellIcons}
   SetAutoClose true
 SectionEnd
 
