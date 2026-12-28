@@ -56,7 +56,7 @@ void MLPlaylist::setName(const QString & name)
 
 VLCDuration MLPlaylist::getDuration() const
 {
-    return VLCDuration::fromMS(m_duration);
+    return VLCDuration::fromMediaLibrary(m_duration); // VLZ: -1 is unknown
 }
 
 unsigned int MLPlaylist::getCount() const

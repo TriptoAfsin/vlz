@@ -60,7 +60,7 @@ QString MLFolder::getMRL() const
 
 VLCDuration MLFolder::getDuration() const
 {
-    return VLCDuration::fromMS(m_duration);
+    return VLCDuration::fromMediaLibrary(m_duration); // VLZ: -1 is unknown
 }
 
 unsigned int MLFolder::getCount() const

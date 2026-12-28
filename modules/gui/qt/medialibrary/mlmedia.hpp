@@ -62,7 +62,7 @@ public:
         m_fileName = qfu(media->psz_filename);
         m_smallThumbnail = getThumbnail(media->thumbnails[VLC_ML_THUMBNAIL_SMALL]);
         m_bannerThumbnail = getThumbnail(media->thumbnails[VLC_ML_THUMBNAIL_BANNER]);
-        m_duration = VLCDuration::fromMS(media->i_duration);
+        m_duration = VLCDuration::fromMediaLibrary(media->i_duration); // VLZ: -1 is unknown
         m_progress = media->f_progress;
         m_playCount = media->i_playcount;
         m_mrl = getMRL();

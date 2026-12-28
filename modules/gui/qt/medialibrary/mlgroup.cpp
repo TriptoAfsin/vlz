@@ -52,7 +52,7 @@ QString MLGroup::getTitle() const
 
 VLCDuration MLGroup::getDuration() const
 {
-    return VLCDuration::fromMS(m_duration);
+    return VLCDuration::fromMediaLibrary(m_duration); // VLZ: -1 is unknown
 }
 
 QDateTime MLGroup::getDate() const

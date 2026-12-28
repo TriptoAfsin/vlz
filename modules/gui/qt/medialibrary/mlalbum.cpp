@@ -66,5 +66,5 @@ unsigned int MLAlbum::getNbTracks() const
 
 VLCDuration MLAlbum::getDuration() const
 {
-    return VLCDuration::fromMS(m_duration);
+    return VLCDuration::fromMediaLibrary(m_duration); // VLZ: -1 is unknown
 }

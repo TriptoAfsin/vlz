@@ -243,6 +243,12 @@ VLCDuration VLCDuration::fromMS(int64_t ms)
     return VLCDuration(VLC_TICK_FROM_MS(ms));
 }
 
+// VLZ: see the header
+VLCDuration VLCDuration::fromMediaLibrary(int64_t ms)
+{
+    return ms < 0 ? VLCDuration() : fromMS(ms);
+}
+
 int64_t VLCDuration::asMilliseconds() const
 {
     return MS_FROM_VLC_TICK(m_ticks);

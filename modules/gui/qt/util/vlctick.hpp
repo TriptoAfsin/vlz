@@ -122,6 +122,10 @@ public:
 
     static VLCDuration fromMS(int64_t ms);
 
+    // VLZ: a media library duration: negative means unknown, and gives an invalid duration ("--:--").
+    // Not done in fromMS(), because the audio and subtitle delays can be negative.
+    static VLCDuration fromMediaLibrary(int64_t ms);
+
     int64_t asMilliseconds() const override;
     int64_t asSeconds() const override;
     bool valid() const override;

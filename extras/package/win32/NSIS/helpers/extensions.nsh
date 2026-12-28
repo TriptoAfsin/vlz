@@ -364,13 +364,26 @@ FunctionEnd
 !define Archive.zip
 !define Archive.rar
 
+; VLZ: up to 0.3.2 the entries went into VLC's own types (VLC.iso ...). Remove them, and the empty keys they
+; leave. A type with a name (its default value) belongs to an installed VLC: only VLZ's entries go from it.
+!macro DeleteOldContextMenu EXT
+  !insertmacro DeleteContextMenuExt VLC${EXT}
+  Push $1
+  ReadRegStr $1 HKCR "VLC${EXT}" ""
+  ${If} $1 == ""
+    DeleteRegKey /ifempty HKCR "VLC${EXT}\shell"
+    DeleteRegKey /ifempty HKCR "VLC${EXT}"
+  ${EndIf}
+  Pop $1
+!macroend
+
 !macro AddContextMenu TYPE EXT
+  !insertmacro DeleteOldContextMenu ${EXT} ; VLZ
   ; Only offer VLC on archives and disc images associated with VLC.
   !ifdef Archive${EXT}
-    !insertmacro AddContextMenuExt VLC${EXT}
+    !insertmacro AddContextMenuExt VLZ${EXT} ; VLZ
   !else
     ; Show the entries even when VLC is not the default player.
-    !insertmacro DeleteContextMenuExt VLC${EXT} ; previous versions
     !insertmacro AddContextMenuExt SystemFileAssociations\${EXT}
   !endif
 !macroend
@@ -381,7 +394,7 @@ FunctionEnd
 !macroend
 
 !macro DeleteContextMenu TYPE EXT
-  !insertmacro DeleteContextMenuExt VLC${EXT} ; previous versions
+  !insertmacro DeleteOldContextMenu ${EXT} ; VLZ
   !insertmacro DeleteContextMenuExt SystemFileAssociations\${EXT}
   DeleteRegKey /ifempty HKCR SystemFileAssociations\${EXT}\shell
   DeleteRegKey /ifempty HKCR SystemFileAssociations\${EXT}
